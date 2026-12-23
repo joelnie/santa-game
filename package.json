@@ -1,0 +1,22 @@
+{
+  "name": "santas-snowball-run",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.2.5",
+    "@fontsource/nunito": "^5.2.5",
+    "three": "~0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "~0.180.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1"
+  }
+}

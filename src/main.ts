@@ -1,0 +1,156 @@
+import './style.css'
+import { Game, STEP, type GameEvent } from './game'
+import { stage } from './stage'
+
+let game = new Game()
+const view = stage(document.querySelector('canvas')!, game)
+const score = document.querySelector('#score')!
+const remaining = document.querySelector('#remaining')!
+const lives = document.querySelector('#lives')!
+const logo = document.querySelector('h1')!
+const hint = document.querySelector<HTMLElement>('#hint')!
+const effects = document.querySelector('#effects')!
+const overlay = document.querySelector<HTMLElement>('#overlay')!
+const resume = document.querySelector<HTMLButtonElement>('#resume')!
+const pause = document.querySelector<HTMLButtonElement>('#pause')!
+const sound = document.querySelector<HTMLButtonElement>('#sound')!
+const held = new Set<string>()
+let jump = false
+let action = false
+let paused = false
+let muted = false
+let audio: AudioContext | undefined
+let previous = performance.now()
+let accumulator = 0
+
+const tones = {
+  jump: [392, 587], land: [], throw: [660], hit: [880], freeze: [880, 1175, 1568],
+  kick: [260, 520], combo: [784, 988, 1175], pop: [392], hurt: [294, 196],
+  win: [523, 659, 784, 988, 1047], lose: [392, 330, 247, 196],
+}
+
+function play({ kind, chain }: GameEvent) {
+  const ctx = audio
+  if (!ctx || muted) return
+  tones[kind].forEach((pitch, i) => {
+    const start = ctx.currentTime + i * 0.085
+    const oscillator = ctx.createOscillator()
+    const gain = ctx.createGain()
+    oscillator.type = kind === 'hurt' ? 'triangle' : 'sine'
+    oscillator.frequency.value = pitch * (1 + (chain ?? 0) * 0.1)
+    gain.gain.setValueAtTime(0, start)
+    gain.gain.linearRampToValueAtTime(0.06, start + 0.009)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22)
+    oscillator.connect(gain).connect(ctx.destination)
+    oscillator.start(start)
+    oscillator.stop(start + 0.23)
+  })
+}
+
+function eventFeedback(event: GameEvent) {
+  view.burst(event)
+  play(event)
+  if (!event.points) return
+  const label = document.createElement('div')
+  const chain = event.chain && event.chain > 1 ? `${event.chain}× COMBO!\n` : ''
+  label.textContent = `${chain}+${event.points}`
+  Object.assign(label.style, view.project(event.x, event.y + 1.26))
+  effects.appendChild(label)
+  label.onanimationend = () => label.remove()
+}
+
+function updateHud() {
+  score.textContent = String(game.score).padStart(6, '0')
+  remaining.textContent = String(game.remaining)
+  lives.setAttribute('aria-label', `${game.player.hearts} hearts`)
+  Array.from(lives.children).forEach((heart, i) => heart.classList.toggle('empty', i >= game.player.hearts))
+}
+
+function clearKeys() {
+  held.clear()
+  jump = action = false
+}
+
+function showOverlay() {
+  clearKeys()
+  overlay.hidden = game.phase === 'playing' && !paused
+  if (overlay.hidden) return
+  overlay.querySelector('h2')!.textContent = paused ? 'Paused' : game.phase === 'won' ? 'Village saved!' : 'Out of hearts!'
+  overlay.querySelector('p')!.textContent = paused
+    ? 'Hit a puff three times to freeze it. Get close and kick it through the others!'
+    : `Score: ${game.score}`
+  resume.textContent = paused ? 'Resume (P)' : 'Play again (R)'
+}
+
+function restart() {
+  game = new Game()
+  paused = false
+  effects.replaceChildren()
+  accumulator = 0
+  previous = performance.now()
+  view.reset()
+  showOverlay()
+  updateHud()
+}
+
+function togglePause() {
+  if (game.phase !== 'playing') return
+  paused = !paused
+  showOverlay()
+}
+
+function toggleSound() {
+  muted = !muted
+  sound.classList.toggle('muted', muted)
+  sound.setAttribute('aria-label', muted ? 'Unmute' : 'Mute')
+}
+
+pause.onclick = togglePause
+sound.onclick = toggleSound
+resume.onclick = () => paused ? togglePause() : restart()
+window.addEventListener('blur', clearKeys)
+window.addEventListener('keyup', event => held.delete(event.code))
+window.addEventListener('keydown', event => {
+  const key = event.code
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    !['Space', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'KeyX', 'KeyR', 'KeyM', 'KeyP', 'Escape'].includes(key)) return
+  event.preventDefault()
+  if (event.repeat) return
+  audio ??= new AudioContext()
+  if (key === 'KeyR') return restart()
+  if (key === 'KeyP' || key === 'Escape') return togglePause()
+  if (key === 'KeyM') return toggleSound()
+  if (paused || game.phase !== 'playing') return
+  if (key === 'Space') jump = true
+  if (key === 'KeyX') action = true
+  held.add(key)
+})
+
+function frame(now: number) {
+  const dt = Math.max(0, Math.min((now - previous) / 1000, 0.1))
+  previous = now
+  if (!paused && game.phase === 'playing') {
+    accumulator += dt
+    while (accumulator >= STEP && game.phase === 'playing') {
+      const right = held.has('KeyD') || held.has('ArrowRight')
+      const left = held.has('KeyA') || held.has('ArrowLeft')
+      game.step({ move: Number(right) - Number(left), jump, action: action || held.has('KeyX') })
+      jump = action = false
+      accumulator -= STEP
+      if (game.events.length) {
+        game.events.forEach(eventFeedback)
+        updateHud()
+      }
+    }
+    if (game.phase !== 'playing') showOverlay()
+  }
+  view.draw(game, paused ? 0 : dt)
+  const target = game.kickTarget
+  hint.hidden = !target
+  if (target) Object.assign(hint.style, view.project(target.x, target.y + 2.27))
+  logo.classList.toggle('behind', game.player.y > 6 && Math.abs(game.player.x) < 4.9)
+  requestAnimationFrame(frame)
+}
+
+updateHud()
+requestAnimationFrame(frame)
