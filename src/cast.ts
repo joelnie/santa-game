@@ -1,11 +1,12 @@
 import * as T from 'three'
-import { roofs, type Enemy, type Game } from './game'
+import type { Enemy, Game } from './game'
+import type { Roof } from './route'
 import { ball, batch, box, cone, gold, group, halo, ink, red, snow } from './shapes'
 
-function shadow(scene: T.Scene) {
+function shadow(scene: T.Object3D) {
   const spot = halo(scene, 0x214083, 0, 0, 0, 1.6, 0.93, true)
   spot.rotation.x = -Math.PI / 2
-  return (x: number, y: number, visible = true) => {
+  return (roofs: Roof[], x: number, y: number, visible = true) => {
     spot.visible = visible
     let floor = 0
     for (const r of roofs) {
@@ -53,7 +54,7 @@ export function santa(scene: T.Scene) {
   ball(suit, snow, 0, 1.529, 0, 0.576, 0.166, 0.553)
   batch(suit)
   const ammo = ball(arms[1], snow, 0.05, -0.55, 0.18, 0.177)
-  return (p: Game['player'], time: number) => {
+  return (p: Game['player'], time: number, roofs: Roof[]) => {
     const stride = Math.min(1, Math.abs(p.vx) / 6.7)
     const walk = Math.sin(time * 17) * stride
     const pose = Math.sin(p.pose / 0.19 * Math.PI)
@@ -74,11 +75,11 @@ export function santa(scene: T.Scene) {
       boot.position.z = 0.067 + step * 0.249 + kick * 0.54
       boot.position.y = 0.145 + Math.max(0, step) * 0.14 + kick * 0.28
     })
-    ground(p.x, p.y)
+    ground(roofs, p.x, p.y)
   }
 }
 
-export function puff(scene: T.Scene, index: number) {
+export function puff(scene: T.Group, index: number) {
   const root = group(scene)
   const body = group(root)
   const ground = shadow(scene)
@@ -112,10 +113,10 @@ export function puff(scene: T.Scene, index: number) {
     ball(crust, ink, side * 0.133, 0.14, 0.7, 0.045, 0.084, 0.028)
   }
   batch(crust)
-  return (e: Enemy, time: number) => {
-    root.visible = e.mode !== 'gone'
-    ground(e.x, e.y, root.visible)
-    if (!root.visible) return
+  return (e: Enemy | undefined, time: number, roofs: Roof[]) => {
+    root.visible = !!e && e.mode !== 'gone'
+    ground(roofs, e?.x ?? 0, e?.y ?? 0, root.visible)
+    if (!e || !root.visible) return
     const walking = e.mode === 'patrol'
     const step = Math.sin(time * 9 + index * 0.8) * (1 - e.snow * 0.33)
     root.position.set(e.x, e.y, 0)
@@ -130,6 +131,7 @@ export function puff(scene: T.Scene, index: number) {
     crust.visible = e.snow > 0
     crust.position.set(0, e.snow * 0.24, 0.04)
     crust.rotation.z = e.mode === 'rolling' ? -e.x / 0.72 : 0
+    if (e.mode === 'frozen' && e.thaw < 1.2) crust.rotation.z = Math.sin(time * 36) * 0.28
     crust.scale.y = e.snow / 3
     crust.scale.x = 0.79 + e.snow * 0.07
   }

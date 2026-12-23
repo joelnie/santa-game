@@ -41,6 +41,14 @@ header {
 #lives { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.64rem; }
 #lives svg { width: 1.81rem; height: 1.81rem; filter: drop-shadow(0 0.14rem 0 #8d123e); }
 #lives .empty { opacity: 0.38; filter: grayscale(1); }
+.best, #progress {
+  color: #fff;
+  margin-top: 0.35rem;
+  font: 1.1rem var(--display);
+  text-align: center;
+  text-shadow: 0 0.1rem 0.16rem var(--outline);
+}
+.best output { color: #ffe26a; margin-left: 0.18rem; }
 .actions { display: flex; gap: 0.7rem; }
 .count { padding-left: 0.71rem; }
 button {
@@ -56,23 +64,26 @@ button:focus-visible { outline: 0.16rem solid #ffd75d; outline-offset: 0.17rem; 
 button.pill svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 #mute, #sound.muted #waves { display: none; }
 #sound.muted #mute { display: block; }
-h1 {
+.title {
   position: absolute;
-  top: 1.28rem;
+  top: 1.05rem;
   left: 50%;
+  transform: translateX(-50%);
+  transition: opacity 150ms;
+}
+h1 {
   margin: 0;
   text-align: center;
   white-space: nowrap;
   text-transform: uppercase;
   font: 3.12rem/0.94 var(--display);
-  transform: translateX(-50%) rotate(-2deg);
+  transform: rotate(-2deg);
   color: #f9feff;
   letter-spacing: -0.023em;
   -webkit-text-stroke: 0.32rem var(--outline);
   paint-order: stroke fill;
   text-shadow: 0 0.14rem #a5d6ff, 0 0.32rem var(--outline);
   filter: drop-shadow(0 0.19rem 0.095rem #09174585);
-  transition: opacity 150ms;
 }
 h1 span {
   display: block;
@@ -89,7 +100,21 @@ h1 span::before, h1 span::after {
   -webkit-text-stroke: 0; text-shadow: 0 0 0.53rem #ffcb5277;
 }
 h1 b { color: #ffdb47; font-weight: normal; text-shadow: 0 0.14rem #ed8230, 0 0.32rem var(--outline); }
-h1.behind { opacity: 0.1; }
+.title.behind { opacity: 0.1; }
+#progress {
+  margin-top: 0.75rem;
+  letter-spacing: 0.02em;
+}
+#exit {
+  position: absolute;
+  background: #102756;
+  color: #ffdc49;
+  border-radius: 1rem;
+  padding: 0.36rem 0.7rem;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font: 1rem var(--display);
+}
 footer {
   position: absolute;
   inset: auto 0 0;
@@ -118,7 +143,7 @@ kbd {
   text-shadow: none;
   color: #172f60;
 }
-footer span:first-child kbd { font-size: 1.08rem; padding: 0; }
+footer span:nth-of-type(-n+3) kbd { font-size: 1.08rem; padding: 0; }
 kbd:has(+ kbd) { margin-right: 0; }
 #effects div, #hint {
   position: absolute;
@@ -160,6 +185,10 @@ kbd:has(+ kbd) { margin-right: 0; }
 }
 h2 { font: 2.8rem var(--display); margin: 0; color: #ffdf62; text-shadow: 0 0.17rem #0c1550; }
 .dialog p { margin: 0.8rem 0 1.4rem; font-size: 1.16rem; }
+.dialog h3 { margin: 0; color: #ffdf62; font: 1.36rem var(--display); }
+#ranking { text-align: left; margin: 0.6rem auto 1.4rem; padding: 0; width: fit-content; }
+#ranking:empty::before { content: 'No scores yet'; }
+#ranking .current { color: #94ffea; }
 #resume {
   padding: 0.46rem 1.8rem;
   border-radius: 1.56rem;
@@ -170,27 +199,33 @@ h2 { font: 2.8rem var(--display); margin: 0; color: #ffdf62; text-shadow: 0 0.17
 }
 @media (max-aspect-ratio: 6/5) {
   :root { font-size: min(2.26vw, 2.5vh); }
-  h1 { top: 6.8rem; font-size: 3.9rem; }
-  footer { gap: 1rem; height: 14vh; }
+  .title { top: 7.5rem; }
+  h1 { font-size: 3.9rem; }
+  footer { gap: 0.8rem; height: 14vh; font-size: 0.88rem; }
   .dialog { max-width: 32rem; }
+  #exit { font-size: 0.79rem; }
 }
 @media (max-aspect-ratio: 4/5) {
-  h1 { top: 12vh; font-size: 4.75rem; }
+  .title { top: 12vh; }
+  h1 { font-size: 4.75rem; }
   h1 span { font-size: 3.5rem; }
   footer {
     height: 20vh;
     display: grid;
     grid-template-columns: max-content max-content;
     place-content: center;
-    gap: 1.3rem 3rem;
-    font-size: 1.4rem;
+    gap: 1rem 3rem;
+    font-size: 1.26rem;
   }
   footer span { gap: 0.4rem; }
   footer span kbd { font-size: 1.2rem; min-width: 2.3rem; line-height: 2.1rem; }
+  footer span:last-child { grid-column: 1 / -1; justify-content: center; }
 }
 @media (max-aspect-ratio: 3/5) {
   header { font-size: 1.15rem; padding-top: 2.5rem; }
-  h1 { top: 13vh; font-size: 5.4rem; }
+  .title { top: 13vh; }
+  h1 { font-size: 5.4rem; }
+  #progress { font-size: 1.52rem; margin-top: 1.2rem; }
   footer { height: 25vh; }
   footer p { display: block; grid-column: 1 / -1; text-align: center; margin: 0 0 1.3rem; }
   footer strong { display: block; color: #ffdf64; font: 2.1rem var(--display); margin-bottom: 0.47rem; }

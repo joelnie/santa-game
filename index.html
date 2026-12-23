@@ -9,7 +9,7 @@
   </head>
   <body>
     <main>
-      <canvas aria-label="Snowball Run. Freeze all the puffs with three snow shots, then kick them away."></canvas>
+      <canvas aria-label="Snowball Run. Freeze and kick all the puffs, then run right along the ground."></canvas>
       <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="ruby" x2="0" y2="1">
@@ -33,8 +33,12 @@
           <div id="lives" role="img" aria-label="3 hearts">
             <svg><use href="#heart"/></svg><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg>
           </div>
+          <div class="best">Best <output id="best">0</output></div>
         </div>
-        <h1><span>Santa’s</span>Snowball <b>Run</b></h1>
+        <div class="title">
+          <h1><span>Santa’s</span>Snowball <b>Run</b></h1>
+          <div id="progress" aria-live="polite"></div>
+        </div>
         <div class="actions">
           <div class="pill count" title="Puffs remaining">
             <svg viewBox="0 0 42 40" aria-hidden="true">
@@ -58,18 +62,22 @@
         </div>
       </header>
       <div id="effects"></div>
-      <div id="hint" hidden><kbd>X</kbd> Kick!</div>
+      <div id="hint" hidden><kbd>Space</kbd> Kick!</div>
+      <div id="exit" hidden>Next section →</div>
       <footer>
         <p><strong>Freeze the puffs!</strong>Hit them three times, then get close to kick.</p>
         <span><kbd>←</kbd><kbd>→</kbd> Move</span>
-        <span><kbd>Space</kbd> Jump</span>
-        <span><kbd>X</kbd> Freeze / Kick</span>
+        <span><kbd>↑</kbd> Jump</span>
+        <span><kbd>↓</kbd> Drop</span>
+        <span><kbd>Space</kbd> Freeze / Kick</span>
         <span><kbd>R</kbd> Restart</span>
       </footer>
       <section id="overlay" hidden aria-live="polite">
         <div class="dialog">
           <h2></h2>
           <p></p>
+          <h3></h3>
+          <ol id="ranking"></ol>
           <button id="resume"></button>
         </div>
       </section>

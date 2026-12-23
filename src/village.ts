@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { roofs } from './game'
+import type { Roof } from './route'
 import { ball, batch, box, cone, gold, group, halo, mesh, randomSequence, red, snow } from './shapes'
 
 const random = randomSequence(245)
@@ -11,7 +11,7 @@ function light(parent: T.Group, x: number, y: number, z: number, color: number, 
   halo(parent, color, x, y, z + size, size * 7)
 }
 
-function roof(set: T.Group, { left, right, y }: typeof roofs[number]) {
+function roof(set: T.Group, { left, right, y }: Roof) {
   const g = group(set, (left + right) / 2, y)
   const w = right - left
   box(g, 0x5e2038, 0, -0.48, 0, w - 0.15, 0.44, 1.35, 0.13)
@@ -123,9 +123,15 @@ function present(set: T.Group, x: number, z: number, size: number, color: number
   }
 }
 
+export function rooftops(roofs: Roof[]) {
+  const set = new T.Group()
+  for (const r of roofs.slice(1)) roof(set, r)
+  batch(set)
+  return set
+}
+
 export function village(scene: T.Scene) {
   const set = group(scene)
-  for (const r of roofs.slice(1)) roof(set, r)
   // The front edge of the snowbank doubles as the backdrop for the key guide.
   box(set, 0x2a497e, 0, -15.49, -1, 120, 30, 4)
   box(set, 0x9fc6f6, 0, -0.34, -1, 120, 0.55, 4.05)

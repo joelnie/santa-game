@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { puff, santa } from './cast'
-import type { Game, GameEvent } from './game'
+import { CROSSING, LIMIT, type Game, type GameEvent } from './game'
+import { largestPatrol } from './route'
 import { ball, gold, randomSequence, snow } from './shapes'
 import { sky } from './sky'
-import { village } from './village'
+import { rooftops, village } from './village'
 
 export function stage(canvas: HTMLCanvasElement, initial: Game) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true })
@@ -34,7 +35,21 @@ export function stage(canvas: HTMLCanvasElement, initial: Game) {
   scene.add(new T.HemisphereLight(0xfff8fc, 0x7881ed, 1.83), key, rim)
   village(scene)
   const player = santa(scene)
-  const enemies = initial.enemies.map((_, i) => puff(scene, i))
+  const crowd = new T.Group()
+  const enemies = Array.from({ length: largestPatrol }, (_, i) => puff(crowd, i))
+  let section = initial.section
+  let current = rooftops(initial.roofs)
+  let previous: T.Group | undefined
+  scene.add(current, crowd)
+  function remove(set: T.Group) {
+    scene.remove(set)
+    for (const part of set.children) {
+      if (part instanceof T.InstancedMesh) {
+        part.dispose()
+        part.material.dispose()
+      }
+    }
+  }
   const ammo = Array.from({ length: 4 }, () => ball(scene, snow, 0, 0, 0, 0.192))
   const random = randomSequence(25)
   const flakes = new T.InstancedMesh(
@@ -69,8 +84,25 @@ export function stage(canvas: HTMLCanvasElement, initial: Game) {
     return { left: `${(1 + point.x) * 50}%`, top: `${(1 - point.y) * 50}%` }
   }
   function draw(game: Game, dt: number) {
-    player(game.player, game.time)
-    enemies.forEach((update, i) => update(game.enemies[i], game.time))
+    if (section !== game.section) {
+      if (previous) remove(previous)
+      previous = current
+      section = game.section
+      current = rooftops(game.roofs)
+      scene.add(current)
+    }
+    const slide = game.crossing / CROSSING
+    current.position.x = crowd.position.x = slide * 24.4
+    if (previous) {
+      previous.position.x = current.position.x - 24.4
+      if (!slide) {
+        remove(previous)
+        previous = undefined
+      }
+    }
+    const p = game.player
+    player(slide ? { ...p, x: p.x + (LIMIT - p.x) * slide, vx: 6 } : p, game.time, game.roofs)
+    enemies.forEach((update, i) => update(game.enemies[i], game.time, game.roofs))
     ammo.forEach((mesh, i) => {
       const s = game.shots[i]
       mesh.visible = !!s
