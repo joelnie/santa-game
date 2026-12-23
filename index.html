@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101958" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ed1b35' d='M1 25Q3 4 19 5Q26 5 29 16L20 12Q26 16 26 25Z'/%3E%3Cg fill='white'%3E%3Ccircle cx='28' cy='16' r='4'/%3E%3Crect y='22' width='27' height='7' rx='3'/%3E%3C/g%3E%3C/svg%3E" />
+    <title>Santa’s Snowball Run</title>
+    <script type="module" crossorigin src="./assets/index-Bhb-Qz9F.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-aUXQ2joA.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-C-Nkdbla.css">
+  </head>
+  <body>
+    <main>
+      <canvas aria-label="Snowball Run. Freeze and kick all the puffs, then run right along the ground."></canvas>
+      <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ruby" x2="0" y2="1">
+            <stop stop-color="#ff7780"/><stop offset=".52" stop-color="#ff334d"/><stop offset="1" stop-color="#e5082b"/>
+          </linearGradient>
+          <linearGradient id="lemon" x2="0" y2="1">
+            <stop stop-color="#ffff9f"/><stop offset=".5" stop-color="#ffdb38"/><stop offset="1" stop-color="#ffa10c"/>
+          </linearGradient>
+          <symbol id="heart" viewBox="0 0 32 32">
+            <path d="M16 29C11 26 1 19 1 11A8 8 0 0 1 16 7 8 8 0 0 1 31 11C31 19 21 26 16 29Z" fill="url(#ruby)" stroke="#ffbec0" stroke-width="1.6"/>
+            <path d="M5 11Q6 7 10 7" stroke="#fff" stroke-linecap="round" stroke-width="3" fill="none"/>
+          </symbol>
+        </defs>
+      </svg>
+      <header>
+        <div class="counters">
+          <div class="pill score">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="url(#lemon)" stroke="#fff39c" stroke-width="2" stroke-linejoin="round" d="M18 4Q20 0 22 4L27 13 37 15Q40 16 37 19L30 26 31 36Q31 39 27 37L20 33 11 37Q8 38 8 35L10 25 3 19Q0 16 3 15L14 13Z"/></svg>
+            <output id="score" aria-label="Score">000000</output>
+          </div>
+          <div id="lives" role="img" aria-label="3 hearts">
+            <svg><use href="#heart"/></svg><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg>
+          </div>
+          <div class="best">Best <output id="best">0</output></div>
+        </div>
+        <div class="title">
+          <h1><span>Santa’s</span>Snowball <b>Run</b></h1>
+          <div id="progress" aria-live="polite"></div>
+        </div>
+        <div class="actions">
+          <div class="pill count" title="Puffs remaining">
+            <svg viewBox="0 0 42 40" aria-hidden="true">
+              <path d="M6 14L5 3 15 8Q21 6 27 8L37 3 36 14C55 42 -13 42 6 14Z" fill="#8739e2" stroke="#c399ff" stroke-width="2.3" stroke-linejoin="round"/>
+              <ellipse cx="21" cy="21" rx="16" ry="11" fill="#33145c"/>
+              <path d="M7 16L21 20 35 16C35 31 22 30 21 24 20 30 7 31 7 16Z" fill="white"/>
+              <circle cx="16" cy="22" r="3" fill="#241539"/><circle cx="26" cy="22" r="3" fill="#241539"/>
+              <path d="M10 32Q21 36 32 32" stroke="#ffc51d" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <output id="remaining" aria-label="Puffs remaining">8</output>
+          </div>
+          <button class="pill" id="sound" aria-label="Mute" title="Toggle sound (M)">
+            <svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/>
+              <path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19" />
+              <path id="mute" d="M16 9L22 15M16 15L22 9"/>
+            </svg>
+          </button>
+          <button class="pill" id="pause" aria-label="Pause" title="Pause (P)">
+            <svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="5"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="effects"></div>
+      <div id="hint" hidden><kbd>Space</kbd> Kick!</div>
+      <div id="exit" hidden>Next section →</div>
+      <footer>
+        <p><strong>Freeze the puffs!</strong>Hit them three times, then get close to kick.</p>
+        <span><kbd>←</kbd><kbd>→</kbd> Move</span>
+        <span><kbd>↑</kbd> Jump</span>
+        <span><kbd>↓</kbd> Drop</span>
+        <span><kbd>Space</kbd> Freeze / Kick</span>
+        <span><kbd>R</kbd> Restart</span>
+      </footer>
+      <section id="overlay" hidden aria-live="polite">
+        <div class="dialog">
+          <h2></h2>
+          <p></p>
+          <h3></h3>
+          <ol id="ranking"></ol>
+          <button id="resume"></button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
