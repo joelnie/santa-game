@@ -2,6 +2,8 @@
 
 A keyboard-controlled winter platformer. Take Santa through 12 linked stretches of snowy rooftops, from Lantern Lane to Polar Summit. You have three hearts for the entire journey. The characters, village, sky and snow are drawn locally with Three.js and Canvas; no external asset service is needed.
 
+**[Download the offline game](https://raw.githubusercontent.com/joelnie/santa-game/gh-pages/Santas-Snowball-Run.zip)**, unzip it, then open `Santas-Snowball-Run.html` in a desktop browser. No server or installation required.
+
 ## Run locally
 
 Use Node.js 22.13+ or 24 LTS, npm and a desktop browser with WebGL 2.
@@ -12,6 +14,8 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. Use `npm test` for the fixed-step gameplay checks. `npm run build` type-checks the project and produces `dist/`; `npm run preview` serves that production build locally.
+
+To also create the portable file, run `npm run build:offline` after the web build. To package the single file on macOS or Linux, run `zip -j dist/Santas-Snowball-Run.zip dist/Santas-Snowball-Run.html`.
 
 ## Play
 
